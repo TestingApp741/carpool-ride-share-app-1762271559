@@ -1,0 +1,58 @@
+<header>
+  <h1>Carpool App Smoke Test</h1>
+  <p>Quick manual tests for backend API and frontend integration</p>
+</header>
+
+<main>
+  <section aria-labelledby="api-tests-header">
+    <h2 id="api-tests-header">API Endpoint Tests</h2>
+    <form id="test-api-form" aria-describedby="api-tests-desc">
+      <p id="api-tests-desc">Click a button to test the corresponding backend endpoint. Results will appear below.</p>
+      <button type="button" data-endpoint="/api/status" aria-label="Test API status endpoint">Check API Status</button>
+      <button type="button" data-endpoint="/api/users" aria-label="Test Users endpoint">Get Users</button>
+      <button type="button" data-endpoint="/api/rides" aria-label="Test Rides endpoint">Get Rides</button>
+      <button type="button" data-endpoint="/api/match" aria-label="Test Ride Matching endpoint">Test Ride Matching</button>
+    </form>
+    <pre id="api-test-result" aria-live="polite" role="region" tabindex="0" style="background:#f4f4f4; padding:1em; border:1px solid #ccc; max-height:300px; overflow:auto;"></pre>
+  </section>
+
+  <section aria-labelledby="frontend-tests-header" style="margin-top:2em;">
+    <h2 id="frontend-tests-header">Frontend Integration Tests</h2>
+    <p>Verify basic UI components and interactions.</p>
+    <button id="test-ui-button" aria-label="Test UI button click">Test UI Button</button>
+    <div id="ui-test-result" role="status" aria-live="polite" style="margin-top:1em; font-weight:bold;"></div>
+  </section>
+</main>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const resultPre = document.getElementById('api-test-result');
+    const buttons = document.querySelectorAll('#test-api-form button[data-endpoint]');
+    buttons.forEach(button => {
+      button.addEventListener('click', async () => {
+        const endpoint = button.getAttribute('data-endpoint');
+        resultPre.textContent = `Testing ${endpoint}...`;
+        try {
+          const response = await fetch(endpoint, { method: 'GET' });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status} - ${response.statusText}`);
+          }
+          const data = await response.json();
+          resultPre.textContent = JSON.stringify(data, null, 2);
+        } catch (error) {
+          resultPre.textContent = `Error: ${error.message}`;
+        }
+        resultPre.focus();
+      });
+    });
+
+    const uiTestButton = document.getElementById('test-ui-button');
+    const uiTestResult = document.getElementById('ui-test-result');
+    uiTestButton.addEventListener('click', () => {
+      uiTestResult.textContent = 'UI button clicked successfully!';
+      setTimeout(() => {
+        uiTestResult.textContent = '';
+      }, 3000);
+    });
+  });
+</script>
